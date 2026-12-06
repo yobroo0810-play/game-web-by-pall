@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SENTINEL — Elite Core Defense</title>
+<meta name="description" content="Sentinel v2 — top-down shooter. 3 senjata, boss, combo, dash, bomb. Pertahankan core.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <canvas id="game"></canvas>
+
+    <!-- ============ MUTE BUTTON ============ -->
+    <button class="mute-btn" id="muteBtn" aria-label="Aktif/nonaktifkan suara" title="Mute">
+        <svg class="mute-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4z"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M19 5a9 9 0 0 1 0 14"/>
+        </svg>
+        <svg class="mute-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4z"/>
+            <path d="M23 9l-6 6"/>
+            <path d="M17 9l6 6"/>
+        </svg>
+    </button>
+
+    <!-- ============ HUD ============ -->
+    <div class="hud">
+        <div class="hud-block hud-left">
+            <div class="hud-label mono">HP</div>
+            <div class="hp-row" id="hpRow"></div>
+            <div class="ability-row" id="abilityRow">
+                <div class="ability" id="dashAbility" data-key="SPACE">
+                    <div class="ability-ring"></div>
+                    <span class="ability-label mono">DASH</span>
+                    <span class="ability-key mono">␣</span>
+                </div>
+                <div class="ability" id="bombAbility" data-key="SHIFT">
+                    <div class="ability-ring"></div>
+                    <span class="ability-label mono">BOMB</span>
+                    <span class="ability-key mono">⇧</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hud-block hud-center">
+            <div class="hud-label mono">WAVE</div>
+            <div class="wave-row">
+                <div class="hud-val" id="waveVal">01</div>
+                <div class="wave-progress-ring">
+                    <svg viewBox="0 0 36 36">
+                        <circle class="ring-bg" cx="18" cy="18" r="15"/>
+                        <circle class="ring-fg" cx="18" cy="18" r="15" id="waveProgress"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="combo-block" id="comboBlock">
+                <span class="combo-x" id="comboX">×1</span>
+                <span class="combo-label mono">combo</span>
+            </div>
+        </div>
+
+        <div class="hud-block hud-right">
+            <div class="hud-label mono">SCORE</div>
+            <div class="hud-val hud-score" id="scoreVal">0</div>
+            <div class="weapon-block">
+                <div class="weapon-slot" id="weaponBlaster">
+                    <span class="weapon-icon">◆</span>
+                    <span class="weapon-key mono">1</span>
+                </div>
+                <div class="weapon-slot" id="weaponShotgun">
+                    <span class="weapon-icon">▾</span>
+                    <span class="weapon-key mono">2</span>
+                </div>
+                <div class="weapon-slot" id="weaponRailgun">
+                    <span class="weapon-icon">—</span>
+                    <span class="weapon-key mono">3</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ BOSS HP BAR ============ -->
+    <div class="boss-bar hidden" id="bossBar">
+        <div class="boss-name mono" id="bossName">SENTINEL'S BANE</div>
+        <div class="boss-hp-track">
+            <div class="boss-hp-fill" id="bossHpFill"></div>
+        </div>
+    </div>
+
+    <!-- ============ WAVE BANNER ============ -->
+    <div class="wave-banner hidden" id="waveBanner">
+        <span class="wave-banner-label mono">WAVE</span>
+        <span class="wave-banner-num" id="waveBannerNum">02</span>
+        <span class="wave-banner-sub mono" id="waveBannerSub">incoming</span>
+    </div>
+
+    <!-- ============ START SCREEN ============ -->
+    <div class="screen" id="startScreen">
+        <div class="start-card">
+            <div class="brand mono">SENTINEL<span class="brand-dot">.</span>v2</div>
+
+            <h1 class="title">Core defense<br>under <em>siege</em>.</h1>
+
+            <p class="desc">
+                Tiga senjata. Boss setiap 5 wave. Combo multiplier.
+                Dash dengan invulnerability. Bomb yang menghapus satu layar.
+                Bertahan selama mungkin — sampai core terakhir padam.
+            </p>
+
+            <div class="brief-grid">
+                <div class="brief-row">
+                    <span class="brief-key mono">MOUSE</span>
+                    <span class="brief-val">Aim · Hold to fire</span>
+                </div>
+                <div class="brief-row">
+                    <span class="brief-key mono">1 2 3</span>
+                    <span class="brief-val">Ganti senjata · Blaster / Shotgun / Railgun</span>
+                </div>
+                <div class="brief-row">
+                    <span class="brief-key mono">SPACE</span>
+                    <span class="brief-val">Dash · invulnerable singkat</span>
+                </div>
+                <div class="brief-row">
+                    <span class="brief-key mono">SHIFT</span>
+                    <span class="brief-val">Bomb · hancurkan semua musuh di layar</span>
+                </div>
+            </div>
+
+            <div class="legend-row">
+                <span class="legend-item"><span class="lg-icon" style="color:#ff5c33">T</span>Tank</span>
+                <span class="legend-item"><span class="lg-icon" style="color:#ff4d4d">C</span>Chaser</span>
+                <span class="legend-item"><span class="lg-icon" style="color:#ff8f4d">S</span>Splitter</span>
+                <span class="legend-item"><span class="lg-icon" style="color:#b84dff">N</span>Sniper</span>
+                <span class="legend-item"><span class="lg-icon" style="color:#ffd340">B</span>Bomber</span>
+                <span class="legend-item"><span class="lg-icon" style="color:#4dd4ff">H</span>Shielded</span>
+            </div>
+
+            <button class="btn" id="startBtn">
+                <span>Mulai</span>
+                <span class="btn-arrow">→</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ============ END SCREEN ============ -->
+    <div class="screen hidden" id="endScreen">
+        <div class="end-card">
+            <div class="label mono">SHIFT BERAKHIR</div>
+
+            <div class="final-score" id="finalScore">0</div>
+            <div class="final-wave" id="finalWave">Wave 01</div>
+
+            <div class="rank-block">
+                <span class="rank-label mono">RANK</span>
+                <span class="rank-name" id="rankName">Rookie</span>
+            </div>
+
+            <div class="end-stats">
+                <div class="stat"><span class="stat-label mono">WAVE</span><span class="stat-val mono" id="statWave">0</span></div>
+                <div class="stat"><span class="stat-label mono">KILLS</span><span class="stat-val mono" id="statKills">0</span></div>
+                <div class="stat"><span class="stat-label mono">AKURASI</span><span class="stat-val mono" id="statAcc">0%</span></div>
+                <div class="stat"><span class="stat-label mono">BEST</span><span class="stat-val mono" id="statBest">0</span></div>
+            </div>
+
+            <button class="btn" id="restartBtn">
+                <span>Main lagi</span>
+                <span class="btn-arrow">→</span>
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
